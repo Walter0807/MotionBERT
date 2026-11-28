@@ -41,6 +41,12 @@ python infer_wild_mesh.py \
 --ref_3d_motion_path <3d-pose-results.npy> # Optional, use the estimated 3D motion for root trajectory.
 ```
 
+### Input Joint Format and Normalization
+
+`infer_wild_mesh.py` (via `WildDetDataset` in [lib/data/dataset_wild.py](../lib/data/dataset_wild.py) and `MeshRegressor` in [lib/model/model_mesh.py](../lib/model/model_mesh.py)) expects tensors of shape `(B, F, 17, 3)` containing **2D** H36M keypoints `(x, y, confidence)`. Channel `2` stores detection confidence in `[0, 1]`; 3D `(x, y, z)` coordinates are unsupported as `MeshRegressor` inputs.
+
+By default (`--pixel` omitted), `WildDetDataset` applies `crop_scale` ([lib/utils/utils_data.py](../lib/utils/utils_data.py)) with `scale_range=[1, 1]`: across all keypoints with nonzero confidence in the sequence, it centers `(x, y)` at `[(xmin+xmax)/2, (ymin+ymax)/2]`, divides both axes uniformly by `max(xmax-xmin, ymax-ymin)/2.0`, and clips to `[-1, 1]`. Normalizing `x` and `y` independently to `[-1, 1]` distorts the human aspect ratio and degrades SMPL mesh predictions. Passing `--pixel` centers `(x, y)` at `[w/2, h/2]` and divides both axes uniformly by `min(w, h)/2.0`.
+
 
 
 
